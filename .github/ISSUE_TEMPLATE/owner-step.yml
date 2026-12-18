@@ -1,0 +1,49 @@
+name: Owner step
+description: "A step only the owner can take: a go-ahead, a physical action, or a login only he holds."
+type: Task
+assignees:
+  - kitiyeung
+body:
+  - type: markdown
+    attributes:
+      value: On project 2, set its Status to Needs Kit, and its Ask, Priority and Due.
+  - type: textarea
+    id: decision
+    attributes:
+      label: Decision
+      description: The question in one line, answerable in a word, then the options and the recommendation. The same Ask text goes in the item's Ask field.
+      value: |
+        **Ask:** <the question in one line>
+        1. **<option>**: <what a yes sets off>
+        2. **<option>**: <what a yes sets off>
+        **Recommend:** <number, because one clause>
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps
+      description: "Numbered and exact, followable cold: where to click or what to type, and what the owner sees when it worked."
+    validations:
+      required: true
+  - type: input
+    id: unblocks
+    attributes:
+      label: Unblocks
+      description: The issue or thread each step unblocks, by number.
+    validations:
+      required: true
+  - type: input
+    id: time-needed
+    attributes:
+      label: Time needed
+      description: Minutes, for the whole list.
+    validations:
+      required: true
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: One sentence, `<command> prints <line>`, or the session's check that confirms the steps were taken.
+    validations:
+      required: true
