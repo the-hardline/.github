@@ -9,8 +9,8 @@
 # (https://github.com/the-hardline/construct/blob/main/.github/workflows/auto-merge.yml), kept here
 # because a public repository cannot call a workflow in a private one
 # (https://docs.github.com/en/actions/sharing-automations/reusing-workflows#access-to-reusable-workflows).
-# Its job acts with an installation token of the organisation's App `the-hardline-build`, from the
-# `auto-merge` environment, which admits `main` only. `pull_request_target` runs `main`'s copy of
+# Its job acts with an installation token of the organisation's App `the-hardline-build`, whose key
+# the Worker actions-secrets serves to this file at `main` alone. `pull_request_target` runs `main`'s copy of
 # this file, so a pull request cannot change the job that reads the key, and the job runs no code
 # from the pull request.
 #
@@ -50,10 +50,33 @@ jobs:
       cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    environment: auto-merge
     permissions:
       contents: read
+      id-token: write
     steps:
+      # The key's one copy is in the Cloudflare Secrets Store; the Worker actions-secrets serves it
+      # to this file at `main` of this repository (its grant names this workflow). This is the step
+      # of construct's `.github/actions/actions-secret`, written out because a public repository
+      # cannot use an action of a private one.
+      - name: Fetch the App's key
+        id: key
+        env:
+          NAME: ACTIONS_BUILD_GITHUB_APP_PRIVATE_KEY
+          WORKER: https://actions.boot.hardline.link
+        run: |
+          set -euo pipefail
+          oidc="$(curl -sSf --retry 3 -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$WORKER" | jq -r .value)"
+          echo "::add-mask::$oidc"
+          value="$(curl -sSf --retry 3 -H "Authorization: Bearer $oidc" "$WORKER/v1/config" \
+            | jq -er --arg n "$NAME" '.[$n] // error("not granted to this job, or not in the store")')"
+          while IFS= read -r line; do
+            [ -n "$line" ] && echo "::add-mask::$line"
+          done <<< "$value"
+          delim="EOF_$(openssl rand -hex 16)"
+          { echo "value<<$delim"; printf '%s\n' "$value"; echo "$delim"; } >> "$GITHUB_OUTPUT"
+          echo "fetched $NAME, ${#value} characters"
+
       # A read-only token of the same App, so the callers' `permissions` need nothing new and
       # fetch-metadata never holds a token that can write.
       - name: Mint a read-only token for a Dependabot pull request
@@ -62,7 +85,7 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.BUILD_GITHUB_APP_CLIENT_ID }}
-          private-key: ${{ secrets.BUILD_GITHUB_APP_PRIVATE_KEY }}
+          private-key: ${{ steps.key.outputs.value }}
           repositories: ${{ github.event.repository.name }}
           permission-contents: read
           permission-pull-requests: read
@@ -79,7 +102,7 @@ jobs:
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           client-id: ${{ vars.BUILD_GITHUB_APP_CLIENT_ID }}
-          private-key: ${{ secrets.BUILD_GITHUB_APP_PRIVATE_KEY }}
+          private-key: ${{ steps.key.outputs.value }}
           repositories: ${{ github.event.repository.name }}
           permission-contents: write
           permission-pull-requests: write
