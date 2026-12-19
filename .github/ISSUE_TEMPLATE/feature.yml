@@ -1,0 +1,48 @@
+name: Feature
+description: Something the owner wants built or changed. A Feature that needs more than one pull request or repository is set to type Epic after it is filed.
+type: Feature
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The owner's go to build a Feature is his own, so this form has no field for it. The thread that takes the issue writes the `Go:` line when he gives it.
+  - type: textarea
+    id: purpose
+    attributes:
+      label: Purpose
+      description: "The need, in the owner's terms: what gets better, for him or for which agent."
+    validations:
+      required: true
+  - type: textarea
+    id: impetus
+    attributes:
+      label: Impetus
+      description: What started it now. The owner's message by date, thread and id, or a finding with its evidence line.
+    validations:
+      required: true
+  - type: textarea
+    id: appetite
+    attributes:
+      label: Appetite
+      description: What it is worth. The size of the build, and whether hand upkeep after it is acceptable.
+    validations:
+      required: true
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: The end state, each line `<command> prints <line>`, run on the live system. Never "pull request merged", "stage landed", "proven once" or "check-back filed".
+      value: |
+        - In use: <a command or log line that shows real use for its purpose, not a test run>
+        - Old way removed: <the command that shows the way it replaces is gone, or "none" when nothing is replaced>
+        - Nothing left for the owner: <the read that shows no Needs Kit item, open step or check-back left>
+    validations:
+      required: true
+  - type: input
+    id: return-price
+    attributes:
+      label: Return price
+      description: "none, or lost: <what, how much> / closes: <option> / wait: <estimate or unknown>, set by <party>."
+      placeholder: none
+    validations:
+      required: true
