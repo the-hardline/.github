@@ -14,16 +14,16 @@ body:
     validations:
       required: true
   - type: textarea
-    id: impetus
+    id: origin
     attributes:
-      label: Impetus
+      label: Origin
       description: What started it now. The owner's message by date, thread and id, or a finding with its evidence line.
     validations:
       required: true
   - type: textarea
-    id: appetite
+    id: worth
     attributes:
-      label: Appetite
+      label: Worth
       description: What it is worth. The size of the build, and whether hand upkeep after it is acceptable.
     validations:
       required: true

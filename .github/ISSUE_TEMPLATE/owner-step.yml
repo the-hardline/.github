@@ -8,6 +8,13 @@ body:
     attributes:
       value: On project 2, set its Status to Needs Kit, and its Ask, Priority and Due.
   - type: textarea
+    id: purpose
+    attributes:
+      label: Purpose
+      description: "Why this step is needed: what it gets the owner, in one sentence."
+    validations:
+      required: true
+  - type: textarea
     id: decision
     attributes:
       label: Decision
