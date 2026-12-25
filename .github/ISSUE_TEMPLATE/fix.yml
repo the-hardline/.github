@@ -12,6 +12,13 @@ body:
     validations:
       required: true
   - type: textarea
+    id: purpose
+    attributes:
+      label: Purpose
+      description: "Why it matters: who or what the fault costs, so the work stays on that need."
+    validations:
+      required: true
+  - type: textarea
     id: done-when
     attributes:
       label: Done when

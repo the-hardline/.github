@@ -20,6 +20,13 @@ body:
     validations:
       required: true
   - type: textarea
+    id: purpose
+    attributes:
+      label: Purpose
+      description: "Why this step is needed: what it gets the owner, in one sentence."
+    validations:
+      required: true
+  - type: textarea
     id: steps
     attributes:
       label: Steps

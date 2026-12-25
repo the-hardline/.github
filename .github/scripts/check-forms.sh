@@ -27,9 +27,10 @@ for f, t in want_type.items():
     labels = [b["attributes"]["label"] for b in fields]
     if len(set(labels)) != len(labels): fail(f"{f} repeats a label")
     if "Done when" not in labels: fail(f"{f} has no Done when field")
+    if "Purpose" not in labels: fail(f"{f} has no Purpose field")
     if any(l.lower() == "go" for l in labels): fail(f"{f} has a Go field; the go is the owner's")
 feat = [b["attributes"]["label"] for b in yaml.safe_load(open("feature.yml"))["body"] if b["type"] != "markdown"]
-if feat[:3] != ["Purpose", "Impetus", "Appetite"]: fail("feature.yml starts with Purpose, Impetus and Appetite")
+if feat[:3] != ["Purpose", "Origin", "Worth"]: fail("feature.yml starts with Purpose, Origin and Worth")
 kind = [b for b in yaml.safe_load(open("fix.yml"))["body"] if b["type"] != "markdown" and b["attributes"]["label"] == "Kind"]
 if not kind or kind[0]["attributes"]["options"] != ["plain", "incident", "security", "repeat", "upstream"]:
     fail("fix.yml Kind offers plain, incident, security, repeat, upstream")
