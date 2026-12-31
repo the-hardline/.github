@@ -27,14 +27,14 @@ for f, t in want_type.items():
     labels = [b["attributes"]["label"] for b in fields]
     if len(set(labels)) != len(labels): fail(f"{f} repeats a label")
     if "Done when" not in labels: fail(f"{f} has no Done when field")
-    if "Purpose" not in labels: fail(f"{f} has no Purpose field")
     if any(l.lower() == "go" for l in labels): fail(f"{f} has a Go field; the go is the owner's")
-feat = [b["attributes"]["label"] for b in yaml.safe_load(open("feature.yml"))["body"] if b["type"] != "markdown"]
-if feat[:3] != ["Purpose", "Origin", "Worth"]: fail("feature.yml starts with Purpose, Origin and Worth")
-kind = [b for b in yaml.safe_load(open("fix.yml"))["body"] if b["type"] != "markdown" and b["attributes"]["label"] == "Kind"]
-if not kind or kind[0]["attributes"]["options"] != ["plain", "incident", "security", "repeat", "upstream"]:
-    fail("fix.yml Kind offers plain, incident, security, repeat, upstream")
-if yaml.safe_load(open("fix.yml")).get("labels") != ["bug"]:
-    fail("fix.yml sets only the bug label; triage sets incident or security from Kind")
+def fields_of(f):
+    return [b["attributes"]["label"] for b in yaml.safe_load(open(f))["body"] if b["type"] != "markdown"]
+if fields_of("feature.yml") != ["Problem", "Proposed solution", "Impact", "Done when"]:
+    fail("feature.yml holds Problem, Proposed solution, Impact and Done when")
+if fields_of("fix.yml") != ["Summary", "Steps to reproduce", "Expected", "Actual", "Evidence", "Impact", "Done when", "Fix"]:
+    fail("fix.yml holds the Bug headings, then Done when and Fix")
+if yaml.safe_load(open("fix.yml")).get("labels"):
+    fail("fix.yml sets no label; the issue type says it is a Bug")
 print("forms ok: feature fix owner-step, blank issues off")
 PY
