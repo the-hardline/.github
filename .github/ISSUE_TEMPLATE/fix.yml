@@ -1,46 +1,54 @@
-name: Fix
-description: Something that fails or is wrong. Agents investigate, fix and close it; it needs nobody's attention.
+name: Bug
+description: Something that fails or is wrong.
 type: Bug
-labels:
-  - bug
 body:
   - type: textarea
-    id: what-fails
+    id: summary
     attributes:
-      label: What fails
-      description: "What is wrong, in plain present tense, with the evidence: a command and its output line, or a count, a time and an id."
+      label: Summary
+      description: What is wrong, in one or two plain sentences.
     validations:
       required: true
   - type: textarea
-    id: purpose
+    id: steps
     attributes:
-      label: Purpose
-      description: "Why it matters: who or what the fault costs, so the work stays on that need."
+      label: Steps to reproduce
+      description: Numbered and exact. Leave empty when the fault is not reproduced.
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: A command and its output line, or a count, a time and an id. No name of a person and no message text.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact
+      description: Who or what the fault costs, and how often.
     validations:
       required: true
   - type: textarea
     id: done-when
     attributes:
       label: Done when
-      description: One sentence, `<command> prints <line>`, the probe that shows it fixed on the live system.
+      description: "`<command> prints <line>`, run on the live system."
     validations:
       required: true
-  - type: dropdown
-    id: kind
+  - type: textarea
+    id: fix
     attributes:
-      label: Kind
-      description: plain is a fault. incident is a service down or degraded. security is a weakness. repeat is a fault filed again after an earlier issue closed it. upstream is a defect in OpenClaw that waits for its fix.
-      options:
-        - plain
-        - incident
-        - security
-        - repeat
-        - upstream
-      default: 0
-    validations:
-      required: true
-  - type: input
-    id: link
-    attributes:
-      label: Link
-      description: The earlier issue as #<n> for a repeat, or the item as openclaw/openclaw#<n> for upstream. Leave empty for the other kinds.
+      label: Fix
+      description: The cause and the next step, updated in place. Leave empty until the cause is found.
